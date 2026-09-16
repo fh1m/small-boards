@@ -80,6 +80,39 @@ Vector-extracted from the PDF (scale ≈ 52.9 pt/mm). Red landing pads are strok
 | 27  | XIN32           | Input       | 32K crystal input / external clock       |
 | 28  | VDDIO           | Input       | Supply (core + I/O) 1.65–3.6 V           |
 
+## Power Section (T7) — `bno085-xiao.kicad_sch`
+
+### LOCKED decisions
+- **5V feed only.** USB-C VBUS becomes net `5V`; `5V` feeds the XIAO 5V pin (pin 14) directly. The XIAO's own onboard regulator produces its module-internal 3V3.
+- **XIAO 3V3 pin (pin 12) is UNCONNECTED** on the carrier — never tied to the carrier `3V3` rail, never parallel two regulators / back-drive. Asserted via netlist: `U3.12` appears only as `unconnected-(U3-3V3_OUT-Pad12)`.
+- **No ESD TVS, no Schottky, no load switch** (single USB-C source, no battery; the XIAO module handles its own 5V input).
+- Carrier `3V3` is produced only by U1 (AP2112K-3.3) from the filtered `5V` leg; it powers only the BNO085 domain (T8).
+
+### Topology as built
+- J1 USB-C receptacle: `A4/B4` (+ stacked `A9/B9`) VBUS → `5V`; `A1/B1` (+ stacked `A12/B12`) GND; shield `SH` → `GND`; `A5` → `CC1`, `B5` → `CC2`; remaining pins (TX/RX pairs, D±, SBU) left unconnected.
+- CC pulldowns R2 (CC1) and R3 (CC2) to GND.
+- Parallel leg: `5V` → FB1 (ferrite) → node → U1 VIN, with C2 10 µF on the node; U1 EN tied to `5V`; U1 VOUT → `3V3` with C3 1 µF + C1 100 nF; U1 GND → `GND`.
+- PWR_FLAG attached to `5V` and `GND` (the LDO VOUT is already a `power_out`).
+
+### Netlist result (`kicad-cli sch export netlist --format kicadxml`, exit 0)
+| Net | Nodes |
+|-----|-------|
+| `5V` | J1.A4, J1.A9, J1.B4, J1.B9, FB1.1, U1.3 (EN), U3.14 |
+| `3V3` | U1.5 (VOUT), C3.1, C1.1 |
+| `GND` | J1.A1, J1.A12, J1.B1, J1.B12, J1.SH, R2.2, R3.2, U1.2, C2.2, C3.2, C1.2, U3.13 |
+| `/CC1` | J1.A5, R2.1 |
+| `/CC2` | J1.B5, R3.1 |
+| `Net-(U1-VIN)` | FB1.2, C2.1, U1.1 |
+
+No unconnected power pins. `U1.4` (NC) and `U3.12` are the only unconnected pins on power parts.
+
+### Deviations / substitutions (recorded)
+- **CC pulldowns are 4.7 k (C105871), not 5.1 k.** T5 inventory contains no 5.1 k part; 4.7 k is the value already stocked for the I2C pull-ups. Functionally equivalent for a UFP source-pull-down.
+- USB-C footprint `Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal` used for the SHOU HAN 2MD-class receptacle (C2765186); the SHOU-HAN-specific footprint from `libs/` was not available, the GCT 16P footprint is pad-compatible. Re-check in T10/T13.
+- U1 uses `Package_TO_SOT_SMD:SOT-23-5` for the LCSC "SOT-25-5" package (same 5-pin 1.6×2.9 mm body). Confirm against the JLC land pattern in T13.
+- Stub geometry rule (validated against the known-good `navpuck` schematic): pin connection point = `origin + rotate(pin.at, rot)` with the **Y component negated** `(ox+rx, oy-ry)`. All symbols are kept at `rot = 0`; the rotation transform for placed symbols has not been verified on this machine.
+
 ## Files
 - `libs/BNO085.kicad_sym` — 28-pin symbol (footprint `BNO08X-28LGA`)
 - `libs/BNO08X-28LGA.kicad_mod` — 28-pad LGA footprint (shared name with BNO086, drop-in)
+- `bno085-xiao.kicad_sch` — schematic (T7 power section; carrier + IMU added in T8)
