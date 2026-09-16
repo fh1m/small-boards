@@ -123,3 +123,53 @@ Note on wiring: pin 18 is on the module's top edge and pins 24/25 on its bottom 
 - `libs/BNO085.kicad_sym` — 28-pin symbol (footprint `BNO08X-28LGA`)
 - `libs/BNO08X-28LGA.kicad_mod` — 28-pad LGA footprint (shared name with BNO086, drop-in)
 - `bno085-xiao.kicad_sch` — schematic (T7 power section; carrier + IMU added in T8)
+
+## BNO085 IMU Section (T8) — `bno085-xiao.kicad_sch`
+
+### LOCKED decisions
+- **H_CSN (pin 18) tied to GND.** Datasheet Fig 1-11 shows H_CSN as a dangling stub (no connection); the task forbids floating pins. Pin table: "SPI chip select, active low". In I2C mode the pin is unused, so tying low is correct-or-harmless (CS inactive). SparkFun BNO086 QWIIC schematic (secondary reference) also leaves it unconnected/ambiguous.
+- **NRST has NO pull-up.** Fig 1-11 drives NRST directly from the host; datasheet note 2: "NRST is driven by the application processor or board reset". A 10k series resistor (C60490) connects NRST to XIAO D0 (U3.1) so the host can reset the IMU.
+- **SA0 (pin 17) → GND** → I2C address 0x4A (address bit sampled at reset).
+- **PS1 (pin 5) / PS0/WAKE (pin 6) → GND** → I2C protocol select.
+- **CLKSEL0 (pin 10) → GND** → crystal clock mode (CLKSEL1 = XOUT32, pin 26, is the crystal node).
+- **Host wiring:** H_INTN → D3 (U3.4), H_SCL → D5 (U3.6), H_SDA → D4 (U3.5).
+- **I2C pull-ups 4.7k (C105871)** on H_SCL and H_SDA to 3V3 (datasheet: "typical 2K-4K").
+- **ENV_SCL / ENV_SDA pulled up 10k (C60490) to 3V3** — datasheet: ENV interface pulled up regardless of use.
+- **BOOTN (pin 4) 10k pull-up (C60490) to 3V3** — normal boot (bootloader only when sampled low at reset).
+- **CAP (pin 9) 100nF (C1525) to GND** (net `BNO_CAP`).
+- **Crystal Y1 (C97606, 32.768 kHz, 12.5 pF CL, 20 ppm)** across XIN32 (pin 27) / XOUT32 (pin 26) with **two 22pF load caps (C1555)** to GND. C1555 = FH 0402CG220J500NT, 22pF 50V C0G ±5% 0402, verified on LCSC (1.4M in stock); local JLCPCB parts DB was empty, so the C-number was verified via LCSC product page. 22pF+22pF series + stray ≈ 12.5 pF CL.
+- **RESV_NC pins 1/7/8/12/13/21/22/23/24** carry no-connect markers (symbol pins are already `no_connect` electrical type).
+- **U3.12 (3V3_OUT) remains unconnected** (T7 decision, unchanged).
+- **Connectivity is label-based**: each IMU pin is stubbed to a named local label; the matching XIAO host pin is stubbed with the same name, so nets join by name without long cross-sheet routing. KiCad netlists prefix local-label nets with `/`.
+
+### Parts added (T8)
+| Ref | Value | C-number | Footprint |
+|-----|-------|----------|-----------|
+| U2  | BNO085 | C5189642 (customer-supplied) | `libs:BNO08X-28LGA` |
+| Y1  | 32.768kHz 12.5pF | C97606 | `Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm` |
+| C4, C5 | 22pF | C1555 | `Capacitor_SMD:C_0402_1005Metric` |
+| C6  | 100nF | C1525 | `Capacitor_SMD:C_0402_1005Metric` |
+| R4–R7 | 10k | C60490 | `Resistor_SMD:R_0402_1005Metric` |
+| R8, R9 | 4.7k | C105871 | `Resistor_SMD:R_0402_1005Metric` |
+
+### Netlist result (`kicad-cli sch export netlist --format kicadxml`, exit 0)
+| Net | Nodes |
+|-----|-------|
+| `3V3` | U1.5, C3.1, C1.1, U2.3, U2.28, R4.1, R6.1, R7.1, R8.1, R9.1 |
+| `GND` | (T7 nodes) + U2.2, U2.5, U2.6, U2.10, U2.17, U2.18, U2.25, C4.2, C5.2, C6.2 |
+| `/H_INTN` | U2.14, U3.4 |
+| `/H_SCL` | U2.19, U3.6, R8.2 |
+| `/H_SDA` | U2.20, U3.5, R9.2 |
+| `/BNO_NRST` | U2.11, R5.1 |
+| `/XIAO_D0` | R5.2, U3.1 |
+| `/BOOTN` | U2.4, R4.2 |
+| `/ENV_SCL` | U2.15, R6.2 |
+| `/ENV_SDA` | U2.16, R7.2 |
+| `/BNO_CAP` | U2.9, C6.1 |
+| `/XIN32` | U2.27, Y1.1, C4.1 |
+| `/XOUT32` | U2.26, Y1.2, C5.1 |
+
+Verification: 30/30 membership asserts pass; the only `unconnected-(U2-*)` nets are the 9 justified RESV_NC pins; U3.12 remains `unconnected-(U3-3V3_OUT-Pad12)`; T7 nets `5V`/`GND`/`3V3` unchanged. 10 no-connect markers present at the correct pin tips.
+
+### Generator
+- `tools/gen_sch.py` is the committed generator (copied from `/tmp/opencode/gen_sch.py`); the schematic is regenerated from it, never hand-edited. T8 section uses `stub_dir` for U2 (axis-aligned) because the 28-pin symbol's centroid turns the centroid-outward heuristic diagonal.
