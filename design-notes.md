@@ -99,12 +99,19 @@ Vector-extracted from the PDF (scale ≈ 52.9 pt/mm). Red landing pads are strok
 |-----|-------|
 | `5V` | J1.A4, J1.A9, J1.B4, J1.B9, FB1.1, U1.3 (EN), U3.14 |
 | `3V3` | U1.5 (VOUT), C3.1, C1.1 |
-| `GND` | J1.A1, J1.A12, J1.B1, J1.B12, J1.SH, R2.2, R3.2, U1.2, C2.2, C3.2, C1.2, U3.13 |
+| `GND` | J1.A1, J1.A12, J1.B1, J1.B12, J1.SH, R2.2, R3.2, U1.2, C2.2, C3.2, C1.2, U3.13, U3.18, U3.24, U3.25 |
 | `/CC1` | J1.A5, R2.1 |
 | `/CC2` | J1.B5, R3.1 |
 | `Net-(U1-VIN)` | FB1.2, C2.1, U1.1 |
 
-No unconnected power pins. `U1.4` (NC) and `U3.12` are the only unconnected pins on power parts.
+Every XIAO ground pin (13, 18, 24) **and** the exposed `PAD` pin (25) is on `GND`; no `unconnected-(U3-GND-*)` net exists. `U1.4` (NC) and `U3.12` (deliberate `no_connect` marker) are the only unconnected pins on the power parts; every other U3 pin is T8 scope.
+
+### XIAO `PAD` pin (25) decision: connected to `GND`
+Seeed's symbol names pin 25 `PAD` (`passive`, the same electrical type as the GND pins) and it is a distinct pin from GND pins 13/18/24. On the land pattern it is the largest pad (2.75 × 2.5 mm, ~6.88 mm²), placed centrally on the module underside with `thermal_bridge_angle 45` — i.e. the exposed thermal/mechanical pad; the identical pad exists in Seeed's upstream footprint, so it is deliberate. Seeed's own module sources are ground-referenced there: the v1.1 change log solders the shield to "the pads on both sides", the board uses copper-lined slots, and the module board has a 65-contact `GND` net with no separate PAD/shield net. Espressif's ESP32-S3 hardware design guidelines require the exposed bottom pad to be soldered to ground.
+
+**Decision: tie pin 25 to `GND`.** Seeed does not publish the pad's internal net and its official 14-pad carrier footprint has no central pad, so no single document is conclusive; the tie is chosen because it is correct-or-harmless in every case (required if the pad is internally ground, harmless if purely mechanical), whereas a floating exposed pad is not acceptable practice. Netlist proof: `U3.25` (`PAD_25`) is a member of net `GND`.
+
+Note on wiring: pin 18 is on the module's top edge and pins 24/25 on its bottom edge, so those stubs are routed axis-aligned rather than via the centroid-outward heuristic (which comes out diagonal for this 25-pin symbol, whose centroid sits low because pins 23–25 hang at y=−30.48).
 
 ### Deviations / substitutions (recorded)
 - **CC pulldowns are 4.7 k (C105871), not 5.1 k.** T5 inventory contains no 5.1 k part; 4.7 k is the value already stocked for the I2C pull-ups. Functionally equivalent for a UFP source-pull-down.
