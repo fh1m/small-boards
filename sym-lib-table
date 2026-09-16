@@ -1,0 +1,5 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "libs") (type "KiCad") (uri "${KIPRJMOD}/libs") (options "") (descr "Project custom symbols"))
+	(lib (name "KiCad") (type "KiCad") (uri "/usr/share/kicad/symbols") (options "") (descr "KiCad stock symbols"))
+)

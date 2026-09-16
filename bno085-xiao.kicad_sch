@@ -1,0 +1,14 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "7c466713-9443-46a6-92ab-ee0e8670edca")
+	(paper "A4")
+	(title_block
+		(title "BNO085 XIAO ESP32-C3 Carrier Board")
+		(date "2026-09-17")
+		(rev "1.0")
+		(company "bno085-xiao")
+	)
+	(lib_symbols)
+)
