@@ -476,7 +476,7 @@ u2('5',  (0, 1),  'GND')            # PS1 -> GND : I2C protocol
 u2('6',  (0, 1),  'GND')            # PS0/WAKE -> GND
 u2('10', (-1, 0), 'GND')            # CLKSEL0 = 0 : crystal mode
 u2('17', (1, 0),  'GND')            # SA0 = 0 : I2C address 0x4A
-u2('18', (1, 0),  'GND')            # H_CSN tied low (must not float)
+u2('18', (1, 0),  '3V3')            # H_CSN de-asserted (active-low; don't-care in I2C mode)
 u2('19', (1, 0),  'H_SCL')
 u2('20', (1, 0),  'H_SDA')
 u2('14', (1, 0),  'H_INTN')

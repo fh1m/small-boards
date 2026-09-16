@@ -127,7 +127,11 @@ Note on wiring: pin 18 is on the module's top edge and pins 24/25 on its bottom 
 ## BNO085 IMU Section (T8) — `bno085-xiao.kicad_sch`
 
 ### LOCKED decisions
-- **H_CSN (pin 18) tied to GND.** Datasheet Fig 1-11 shows H_CSN as a dangling stub (no connection); the task forbids floating pins. Pin table: "SPI chip select, active low". In I2C mode the pin is unused, so tying low is correct-or-harmless (CS inactive). SparkFun BNO086 QWIIC schematic (secondary reference) also leaves it unconnected/ambiguous.
+- **H_CSN (pin 18) tied to `3V3` (VDDIO)** — held in the **de-asserted / inactive** state. H_CSN is **active-low** (datasheet pin table: "H_CSN — Input — SPI chip select, active low"), so **LOW = asserted (active)** and **HIGH = de-asserted (inactive)**. (An earlier note claimed "tying low is correct-or-harmless (CS inactive)" — that inverted the active-low semantics and has been deleted.)
+  - **H_CSN is a don't-care in I2C mode.** It appears ONLY in SPI contexts in the datasheet (pin table; SPI signalling/wake figures; SPI timing). The datasheet's numbered **I2C** connection guidelines list every pin needing attention — H_INTN, NRST, BOOTN, PS1, PS0/WAKE, SA0, HOST_SCL/HOST_SDA pull-ups, ENV interface pull-ups — and **H_CSN is not among them**.
+  - The datasheet's I2C reference diagram shows H_CSN as an **unconnected pin** (verified by independent OCR of the embedded figure at native resolution: the `H_CSN` text sits in the symbol's left-hand pin-label column at the identical x-offset as `VDDIO`, `H_INTN`, `BOOTN`, `CLKSEL0`, `GND`, `GNDIO`, with **no wire and no junction dot** on its row).
+  - **Why `3V3` over `GND`:** a dangling reference pin implies an **internal pull-up**; driving it LOW would **fight that pull-up** with a continuous static current and hold the SPI chip select **asserted**. `3V3` matches the implied pull-up, draws no static current, and matches the idle-high semantics of a de-asserted CS. `3V3` is safe under every interpretation (if in doubt, de-asserted is never worse than asserted).
+  - This also satisfies the plan's T8 acceptance criterion "`no floating input pins on BNO085 symbol`" by giving the pin a defined level.
 - **NRST has NO pull-up.** Fig 1-11 drives NRST directly from the host; datasheet note 2: "NRST is driven by the application processor or board reset". A 10k series resistor (C60490) connects NRST to XIAO D0 (U3.1) so the host can reset the IMU.
 - **SA0 (pin 17) → GND** → I2C address 0x4A (address bit sampled at reset).
 - **PS1 (pin 5) / PS0/WAKE (pin 6) → GND** → I2C protocol select.
@@ -137,7 +141,10 @@ Note on wiring: pin 18 is on the module's top edge and pins 24/25 on its bottom 
 - **ENV_SCL / ENV_SDA pulled up 10k (C60490) to 3V3** — datasheet: ENV interface pulled up regardless of use.
 - **BOOTN (pin 4) 10k pull-up (C60490) to 3V3** — normal boot (bootloader only when sampled low at reset).
 - **CAP (pin 9) 100nF (C1525) to GND** (net `BNO_CAP`).
-- **Crystal Y1 (C97606, 32.768 kHz, 12.5 pF CL, 20 ppm)** across XIN32 (pin 27) / XOUT32 (pin 26) with **two 22pF load caps (C1555)** to GND. C1555 = FH 0402CG220J500NT, 22pF 50V C0G ±5% 0402, verified on LCSC (1.4M in stock); local JLCPCB parts DB was empty, so the C-number was verified via LCSC product page. 22pF+22pF series + stray ≈ 12.5 pF CL.
+- **Crystal Y1 (C97606, 32.768 kHz, 12.5 pF CL, 20 ppm)** across XIN32 (pin 27) / XOUT32 (pin 26) with **two 22pF load caps (C1555)** to GND. C1555 = FH 0402CG220J500NT, 22pF 50V C0G ±5% 0402, verified on LCSC (1.4M in stock); local JLCPCB parts DB was empty, so the C-number was verified via LCSC product page.
+  - **Citation:** CEVA BNO08X datasheet §1.2.1 — the crystal "must be connected across pins 26 and 27" with "12.5pF capacitor loading". The reference figures show **two load caps to ground**: `C4` and `C5`, each labeled `22pF`, sharing a `GND` node (confirmed by **three independent OCR passes** of the embedded figures at native resolution, including exact token coordinates).
+  - **Math:** `CL = (22 × 22)/(22 + 22) + Cstray ≈ 11 + 1.5 ≈ 12.5pF` ✓.
+  - **Deviation:** `C1555` was **not** in the T5 inventory — it was identified during T8 and is carried in the schematic's `LCSC` field (all 19 components have `LCSC` populated, verified), so the T14 BOM will pick it up.
 - **RESV_NC pins 1/7/8/12/13/21/22/23/24** carry no-connect markers (symbol pins are already `no_connect` electrical type).
 - **U3.12 (3V3_OUT) remains unconnected** (T7 decision, unchanged).
 - **Connectivity is label-based**: each IMU pin is stubbed to a named local label; the matching XIAO host pin is stubbed with the same name, so nets join by name without long cross-sheet routing. KiCad netlists prefix local-label nets with `/`.
