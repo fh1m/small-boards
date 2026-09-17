@@ -223,3 +223,42 @@ Regenerated schematic: 3880 lines; Wires 72, Labels 30, Power symbols 39, No-con
   - New unconnected nets from the fixes: 14 × `unconnected-(J1-*)`, 15 × `unconnected-(U3-*)`.
   - U2 (BNO085): all 28 pins appear exactly once — 19 connected + 9 `unconnected-(U2-RESV_NC-Pad*)` (pins 1/7/8/12/13/21/22/23/24, the locked RESV_NC set).
   - U3.12 remains `unconnected-(U3-3V3_OUT-Pad12)` (T7 decision, unchanged).
+## T10 — Board outline, mounting, and component placement
+
+### Board
+- Outline: **40.0 x 50.0 mm** closed rectangle, origin top-left, Y down. Edge.Cuts = 4 segments (0,0)→(40,0)→(40,50)→(0,50)→(0,0). Within the ≤40x50mm cap.
+- 4x mounting holes **H1–H4** at (4,4), (36,4), (4,46), (36,46): custom `libs/MountingHole_3.2mm_M2.kicad_mod`, NPTH 3.2mm drill, 5.2mm pad → **1.00mm annular ring** (JLC DFM ≥1mm). Cmts.User 3.2mm, F.CrtYd 2.85mm radius.
+- `fp-lib-table`: registered `Seeed_Studio_XIAO_Series` → `${KIPRJMOD}/libs`. This resolves the T9 `footprint_link_issues` warning (U3 link now resolves via a registered library, not a bare file).
+
+### Placement (explicit coordinates, no auto-placement)
+Full log: `.omo/evidence/task-10-placement-log-bno085-xiao-esp32cam-pcb.csv` (20 rows, XY + rotation + justification). Source of truth: `tools/place_board.py` (parses `bno085-xiao.net`, assigns pad nets, places, adds outline + holes).
+
+| Ref | X | Y | Rot | Note |
+|-----|---|---|-----|------|
+| U3 | 11.000 | 21.022 | 0 | XIAO; antenna tab overhangs top edge |
+| U2 | 6.595 | 14.000 | 180 | BNO085; I2C pins 19/20 face U3 pins 5/6 |
+| Y1 | 6.095 | 19.200 | 0 | 32.768kHz crystal below U2 |
+| C4/C5 | 4.500/7.700 | 17.800 | 0 | crystal load caps |
+| C6 | 3.000 | 12.582 | 180 | /BNO_CAP |
+| R4 | 3.000 | 15.082 | 0 | /BOOTN pull-up |
+| R6/R7/R8/R9 | 9.500 | 11.900/12.750/13.600/14.450 | 180 | ENV + I2C pull-ups, pad1=3V3 at x=10.0 |
+| R5 | 9.500 | 8.000 | 0 | /BNO_NRST series |
+| J1 | 20.000 | 46.325 | 0 | USB-C; PCB-Edge marker at y=50 (board edge), mating down |
+| R2/R3 | 18.750/21.750 | 41.500 | 0 | CC1/CC2 pull-downs |
+| U1 | 20.000 | 38.500 | 0 | AP2112K LDO |
+| FB1 | 17.250 | 38.500 | 0 | 5V→VIN ferrite |
+| C2 | 18.000 | 36.500 | 180 | 10uF input cap |
+| C3/C1 | 21.500/23.250 | 36.500 | 0 | 1uF + 100nF output caps |
+
+### Antenna keepout (machine assertion — PASS)
+- XIAO antenna tab (silk) local rect x 4.395–13.394, y −22.547…−21.037 → board rect **x 15.395–24.394, y −1.525…−0.015** (overhangs the top edge, off-board).
+- `tools/check_antenna_keepout.py`: 116 copper items (pads/tracks/zones) checked, **0 intersect** the antenna rect → `ANTENNA_KEEPOUT: PASS`. Output: `.omo/evidence/task-10-bno085-xiao-esp32cam-pcb.txt`.
+- U3→U2 **center-to-center 13.88mm** (limit ~15mm). Measured pad-bbox centers, not footprint origins (XIAO origin is at the module top-left corner, BNO085 origin is the package center).
+
+### Deviations / decisions (honest reporting)
+1. **Coordinate nudges vs the planning draft** to eliminate real pad-bbox overlaps (would be DRC errors in T11/T13): C1 x 23.000→**23.250**, FB1 x 17.500→**17.250**, R7 y 12.600→**12.750**, R8 y 14.000→**13.600**, R9 y 14.600→**14.450**. Result: **0 pad overlaps**, min pad-bbox gap **0.170mm** (FB1↔U1) > JLC 0.1mm min.
+2. **Courtyard overlaps (warnings, tolerated):** 15 pairs, all between intentionally-adjacent parts (decoupling caps ↔ their IC, pull-ups ↔ U2, CC resistors ↔ J1, adjacent passives in a row). Courtyard is ~0.4mm larger than the pad bbox per side; no pad-level overlap remains. To be justified as warnings in T13.
+3. **J1 courtyard overhangs the bottom edge by 0.55mm** — expected for an edge-mounted USB-C receptacle (connector shell overhang past the PCB-edge marker). PCB-Edge marker is exactly at y=50.
+4. **U3 courtyard overhangs the top edge by 0.04mm** — module body sits at the top edge so the antenna tab overhangs; negligible.
+5. **J1 footprint is the GCT USB4105 16P** (A1/A4–A9/A12, B1/B4–B9/B12 + 4×SH). The netlist's 8 `unconnected-(J1-…-PadA2/A3/A10/A11/B2/B3/B10/B11)` nets reference SuperSpeed pins absent from the 16P part — correctly unconnected, no board pads. (Known T13 deviation: GCT stand-in for SHOU HAN C2765186.)
+6. **Board regenerated with `pcbnew.NewBoard`** (not load+edit): `board.Remove()` segfaults under the SWIG Python 3.14 binding. `tools/place_board.py` is idempotent — re-running rebuilds the board from scratch.
