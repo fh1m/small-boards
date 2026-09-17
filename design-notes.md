@@ -180,3 +180,46 @@ Verification: 30/30 membership asserts pass; the only `unconnected-(U2-*)` nets 
 
 ### Generator
 - `tools/gen_sch.py` is the committed generator (copied from `/tmp/opencode/gen_sch.py`); the schematic is regenerated from it, never hand-edited. T8 section uses `stub_dir` for U2 (axis-aligned) because the 28-pin symbol's centroid turns the centroid-outward heuristic diagonal.
+
+## ERC Gate (T9) — zero errors, netlist artifact
+
+### Gate command and result
+- `kicad-cli sch erc --severity-error --exit-code-violations --format json --output erc-report.json bno085-xiao.kicad_sch` → **"Found 0 violations"**, exit 0. `erc-report.json` committed at project root.
+- Full run (`--severity-all`): **0 errors, 175 warnings** (131 `endpoint_off_grid`, 25 `lib_symbol_mismatch`, 17 `lib_symbol_issues`, 1 `footprint_link_issues`, 1 `label_multiple_wires`).
+
+### Baseline (T8, commit `abb4a76`) — 30 errors, exit 5
+- 14 × J1 USB-C data pins (TX/RX pairs, D±, SBU) — unused by design, no no-connect markers.
+- 1 × `power_pin_not_driven` U1.1 (VIN) — the LDO input node had no power source marker.
+- 15 × U3 (XIAO) unused pins — no no-connect markers.
+
+### Fixes applied (all in `tools/gen_sch.py`, then regenerated — no hand edits)
+1. **J1 no-connect markers** on the 14 unused USB-C data pins: A2/A3/A6/A7/A8/A10/A11/B2/B3/B6/B7/B8/B10/B11. These pins are genuinely unused (USB-C data is out of scope); the markers make that explicit to ERC.
+2. **U3 no-connect markers** on the 15 unused XIAO pins: 2/3/7/8/9/10/11/12/15/16/17/19/20/21/22/23. All are out-of-scope XIAO module pins (D1/D2/D6–D10, EN, MTDI/MTCK/MTDO/MTMS, USB_DN/DP, VBAT, 3V3_OUT). **No locked pin was touched** — D0/D3/D4/D5, 5V, GND, and the 3V3_OUT-unconnected decision are unchanged.
+3. **PWR_FLAG on `Net-(U1-VIN)`** at (163.08, 65.81) with stub wire (158.0, 65.81)→(163.08, 65.81). This is the real fix for `power_pin_not_driven`: the LDO input node is fed from the filtered 5V leg (FB1.2 → C2.1 → U1.1) and now carries an explicit power source marker. (The `5V`/`GND` flags already existed from T7.)
+
+Regenerated schematic: 3880 lines; Wires 72, Labels 30, Power symbols 39, No-connects 39.
+
+### Warning breakdown (honest reporting — warnings are tolerated, not hidden)
+| Warning | Count | Assessment |
+|---------|-------|------------|
+| `endpoint_off_grid` | 131 | Pre-existing (T7/T8) + **2 new** from the T9 PWR_FLAG (flag at x=163.08 and its stub wire are off the 1.27 mm grid). Cosmetic; KiCad tolerates off-grid endpoints. |
+| `lib_symbol_mismatch` | 25 | Pre-existing (T7/T8) + **1 new**: the PWR_FLAG's embedded lib_symbol differs from the library copy. Cosmetic. |
+| `lib_symbol_issues` | 17 | Pre-existing (T7/T8). Library symbol metadata (e.g. missing datasheet/description fields in the local `libs/` symbols). Cosmetic. |
+| `footprint_link_issues` | 1 | Pre-existing (T7/T8): `fp-lib-table` only lists `libs` + `KiCad`; the `Seeed_Studio_XIAO_Series` footprint library is not registered, so U3's footprint link resolves against the local `libs/XIAO-ESP32-S3-SMD.kicad_mod` file. Cosmetic; footprint file exists and is correct. |
+| `label_multiple_wires` | 1 | **Pre-existing** (identical warning in the T8 baseline at commit `abb4a76`). See below. |
+
+### `label_multiple_wires` (CC1) — pre-existing, analyzed, tolerated
+- The warning fires on the `/CC1` label at (60.8431, 36.6359). It exists identically in the T8 baseline, so it is **not** introduced by T9.
+- KiCad ERC source (`eeschema/erc/erc.cpp`, `TestLabelMultipleWires`): the check fires when a label's connection point overlaps 2+ wires that do **not** end there (`Items().Overlapping` + `!line->IsEndPoint`).
+- Geometry check of the actual schematic: only **one** wire (uuid 79911f7e) touches the CC1 label point and it **ends** there (the CC1 stub from J1.A5). No second wire overlaps the label point.
+- The ERC report lists a wire with "length 0.0508 mm" (uuid f1c2ebfa) — that uuid is actually the 5V stub (60.24, 36.6)→(60.7516, 31.5458), which is 5.08 mm long, not 0.0508 mm. The reported length is inconsistent with the wire's real geometry, indicating a KiCad bounding-box/tolerance quirk in the overlap test rather than a real second wire at the label.
+- Root-cause note: `flag_on()` in `gen_sch.py` places the PWR_FLAG at the same position as the label end, re-emitting the `stub()` wire — this creates duplicate identical wires on the 5V net (`.kicad_sch` lines 6474/6744). This is a generator cosmetic issue, pre-existing from T7, does not affect the netlist, and is left as-is (fixing it would change the T7-verified flag pattern for zero functional gain).
+- **Verdict: false positive, tolerated.** Netlist is unaffected (verified below).
+
+### Netlist artifact + regression
+- Artifact: `bno085-xiao.net` (kicadxml, 44 KB) committed at project root, generated with `kicad-cli sch export netlist --format kicadxml --output bno085-xiao.net bno085-xiao.kicad_sch` (exit 0).
+- Regression (XML set-equality, `xml.etree.ElementTree`): **57 nets, all pass**.
+  - All T8 nets exact: `3V3`, `GND`, `5V`, `/H_INTN`, `/H_SCL`, `/H_SDA`, `/BNO_NRST`, `/XIAO_D0`, `/XIN32`, `/XOUT32`, `/BOOTN`, `/ENV_SCL`, `/ENV_SDA`, `/BNO_CAP`, plus `/CC1`, `/CC2`, `Net-(U1-VIN)`, `unconnected-(U1-NC-Pad4)`.
+  - New unconnected nets from the fixes: 14 × `unconnected-(J1-*)`, 15 × `unconnected-(U3-*)`.
+  - U2 (BNO085): all 28 pins appear exactly once — 19 connected + 9 `unconnected-(U2-RESV_NC-Pad*)` (pins 1/7/8/12/13/21/22/23/24, the locked RESV_NC set).
+  - U3.12 remains `unconnected-(U3-3V3_OUT-Pad12)` (T7 decision, unchanged).

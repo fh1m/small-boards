@@ -385,6 +385,11 @@ stub(j1, 'A5', 45, 62, 0, 'CC1')    # CC1
 stub(j1, 'B5', 45, 62, 0, 'CC2')    # CC2
 stub(j1, 'A1', 45, 62, 0, 'GND')    # GND   (B1/A12/B12 stacked)
 stub(j1, 'SH', 45, 62, 0, 'GND')    # shield
+# Deliberately unused USB-C data pins (power-only carrier): no-connect markers.
+# D+/D- (A6/A7/B6/B7), TX/RX pairs (A2/A3/B2/B3/A10/A11/B10/B11), SBU (A8/B8).
+for j1_nc in ('A2', 'A3', 'A6', 'A7', 'A8', 'A10', 'A11',
+              'B2', 'B3', 'B6', 'B7', 'B8', 'B10', 'B11'):
+    NOCONN.append(pin_tip(j1, j1_nc, 45, 62, 0)[:2])
 
 # R2 / R3: CC pulldowns (4.7k; no 5.1k in inventory)
 r = sym('Device', 'R')
@@ -418,7 +423,11 @@ stub(c, '1', 208, 78, 0, '3V3'); stub(c, '2', 208, 78, 0, 'GND')
 xiao = sym('Seeed_Studio_XIAO_Series', 'XIAO-ESP32-S3-SMD')
 stub(xiao, '14', 248, 62, 0, '5V')
 stub(xiao, '13', 248, 62, 0, 'GND')
-NOCONN.append(pin_tip(xiao, '12', 248, 62, 0)[:2])
+# Deliberately unused XIAO pins (carrier uses D0/D3/D4/D5, 5V, GND only):
+# D1/D2/D6-D10, JTAG (MTDI/MTDO/MTMS/MTCK), EN, USB_DN/USB_DP, VBAT, 3V3_OUT.
+for xiao_nc in ('2', '3', '7', '8', '9', '10', '11', '12',
+                '15', '16', '17', '19', '20', '21', '22', '23'):
+    NOCONN.append(pin_tip(xiao, xiao_nc, 248, 62, 0)[:2])
 # Remaining ground-referenced pins.  Pin 18 is on the top edge (outward = up);
 # pins 24/25 are on the bottom edge (outward = down).  GND graphics hang below
 # their anchor, hence rot 180 for the top-edge symbol.  Pin 25 "PAD" grounding is
@@ -436,6 +445,12 @@ rail_y = rnd(fb2_tip[1])
 wire(fb2_tip[0], fb2_tip[1], RAIL_X, rail_y)
 wire(RAIL_X, rail_y, RAIL_X, u1_vin[1])
 wire(RAIL_X, u1_vin[1], u1_vin[0], u1_vin[1])
+
+# PWR_FLAG on the intermediate net (FB1.2-C2.1-U1.1): U1 VIN is a power input
+# and the net has no power-output pin, so ERC needs an explicit driver flag.
+flag_x = RAIL_X + 5.08
+wire(RAIL_X, rail_y, flag_x, rail_y)
+add_pwr('PWR_FLAG', flag_x, rail_y)
 
 # ---- PWR_FLAG on the 5V and GND nets (3V3 is driven by U1 VOUT power_out).
 # Attach with a second wire so the flag does not overlap the power symbol.
