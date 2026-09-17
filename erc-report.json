@@ -1,35 +1,12 @@
-{
-    "$schema": "https://schemas.kicad.org/erc.v1.json",
-    "coordinate_units": "mm",
-    "date": "2026-09-17T05:54:34",
-    "ignored_checks": [
-        {
-            "description": "Global label only appears once in the schematic",
-            "key": "single_global_label"
-        },
-        {
-            "description": "Four connection points are joined together",
-            "key": "four_way_junction"
-        },
-        {
-            "description": "SPICE model issue",
-            "key": "simulation_model_issue"
-        },
-        {
-            "description": "Assigned footprint doesn't match footprint filters",
-            "key": "footprint_filter"
-        }
-    ],
-    "included_severities": [
-        "error"
-    ],
-    "kicad_version": "10.0.6",
-    "sheets": [
-        {
-            "path": "/",
-            "uuid_path": "/7c466713-9443-46a6-92ab-ee0e8670edca",
-            "violations": []
-        }
-    ],
-    "source": "bno085-xiao.kicad_sch"
-}
+ERC report (2026-09-17T07:16:32, Encoding UTF8)
+Report includes: Errors
+
+***** Sheet /
+
+ ** ERC messages: 0  Errors 0  Warnings 0
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters

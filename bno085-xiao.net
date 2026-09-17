@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/home/fh1m/Projects/bno085-xiao-esp32cam-pcb/bno085-xiao.kicad_sch</source>
-    <date>2026-09-17T06:15:52</date>
+    <date>2026-09-17T07:14:11</date>
     <tool>Eeschema 10.0.6</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -40,7 +40,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>4447a241-f2f3-4c03-a8c0-ac5fdf292df5</tstamps>
+      <tstamps>4e6d6a2a-2d0d-44eb-b4b3-948078ad737d</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -66,7 +66,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>1ac30dce-827b-4d6e-aed7-b1a1e607e233</tstamps>
+      <tstamps>ccdd844f-6bef-433b-9842-a1968097aa8a</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -92,7 +92,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>c3659b89-8503-4f8b-802c-3578215a9d09</tstamps>
+      <tstamps>0cb734bf-29ae-422f-bb26-18112f327b77</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -118,7 +118,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>7a15c7ae-f49f-4348-9e19-131ecb1755c4</tstamps>
+      <tstamps>0acebe46-7a10-4a7e-864c-2f5abb1e2472</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -144,7 +144,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>302504fe-1d43-4074-8b1f-9f171aac3648</tstamps>
+      <tstamps>0113fda4-ec2c-4f53-86ce-cb838d088313</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -170,7 +170,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>8f20f9cc-f07a-4057-97a1-ab286737a519</tstamps>
+      <tstamps>da7414ab-4235-4494-a2e8-cc10d8a279c1</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -196,7 +196,7 @@
       <property name="ki_keywords" value="L ferrite bead inductor filter"/>
       <property name="ki_fp_filters" value="Inductor_* L_* *Ferrite*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>b75b8101-6002-411b-aa00-cee05afc03dd</tstamps>
+      <tstamps>88aa213c-36e4-4747-9463-8ea05f9f4fd2</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -207,7 +207,7 @@
       </units>
     </comp>
     <comp ref="J1">
-      <value>USB_C_Receptacle</value>
+      <value>USB_C_Receptacle_USB2.0_16P</value>
       <footprint>Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal</footprint>
       <fields>
         <field name="LCSC">C2765186</field>
@@ -215,14 +215,14 @@
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="Connector" part="USB_C_Receptacle" description="USB Full-Featured Type-C Receptacle connector"/>
+      <libsource lib="Connector" part="USB_C_Receptacle_USB2.0_16P" description="USB 2.0-only 16P Type-C Receptacle connector"/>
       <property name="LCSC" value="C2765186"/>
       <property name="Sheetname" value="bno085-xiao"/>
       <property name="Sheetfile" value="bno085-xiao.kicad_sch"/>
-      <property name="ki_keywords" value="usb universal serial bus type-C full-featured"/>
+      <property name="ki_keywords" value="usb universal serial bus type-C USB2.0"/>
       <property name="ki_fp_filters" value="USB*C*Receptacle*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>9472ab81-47e4-419d-8d82-cdee5c48d2b7</tstamps>
+      <tstamps>5a9bbe44-53b2-4352-b36f-00888409571a</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -231,9 +231,9 @@
             <pin num="B12"/>
             <pin num="A1"/>
             <pin num="A12"/>
-            <pin num="B9"/>
             <pin num="A9"/>
             <pin num="B4"/>
+            <pin num="B9"/>
             <pin num="A4"/>
             <pin num="A5"/>
             <pin num="B5"/>
@@ -241,14 +241,6 @@
             <pin num="B7"/>
             <pin num="A6"/>
             <pin num="B6"/>
-            <pin num="B10"/>
-            <pin num="B11"/>
-            <pin num="A3"/>
-            <pin num="A2"/>
-            <pin num="A10"/>
-            <pin num="A11"/>
-            <pin num="B3"/>
-            <pin num="B2"/>
             <pin num="A8"/>
             <pin num="B8"/>
           </pins>
@@ -271,7 +263,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>7b35a456-8afd-458a-abb5-710890eea8d2</tstamps>
+      <tstamps>6c843cf4-428c-47f2-bbdd-9e8a524c218c</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -297,7 +289,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>375a484d-28a2-4b1c-a2a7-6e6c6e3611ed</tstamps>
+      <tstamps>29615350-da7d-48b2-9050-4e2647542d9c</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -323,7 +315,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>18f920e0-3c28-4d31-8714-33911ce25b83</tstamps>
+      <tstamps>d29a5372-5686-4cfd-8321-3ad383ce4939</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -349,7 +341,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>7519eef8-0da5-4c13-a248-2a47488851d5</tstamps>
+      <tstamps>c37d5bbd-4e63-4331-bc0d-b7a49f5d19bd</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -375,7 +367,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>d6d3b5f7-55e9-48a4-b04b-2f457244cbe6</tstamps>
+      <tstamps>ca515fea-a38d-44ad-b0a9-a38ca53f36b2</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -401,7 +393,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>9cdb3e45-44a4-4c85-811a-e7889aae275d</tstamps>
+      <tstamps>f899179d-f538-4b8d-b5ef-dde075556346</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -427,7 +419,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>cdde1c29-e0bb-497a-ba63-94720f835f8b</tstamps>
+      <tstamps>f97efebe-25e4-4367-99e0-5a5f2bc57633</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -453,7 +445,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>5debb2d2-b08f-4793-b256-383dfd2d6068</tstamps>
+      <tstamps>61d361f3-e324-403c-92ea-4948847c99ac</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -479,7 +471,7 @@
       <property name="ki_keywords" value="linear regulator ldo fixed positive"/>
       <property name="ki_fp_filters" value="SOT?23?5*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>ef8faed7-b22a-4916-9973-05dc2c9b5b72</tstamps>
+      <tstamps>335413a5-3cb5-48f8-b734-b4089025019a</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -506,7 +498,7 @@
       <property name="Sheetname" value="bno085-xiao"/>
       <property name="Sheetfile" value="bno085-xiao.kicad_sch"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>27ab829a-6080-4cf6-b8f5-77be9e11f41d</tstamps>
+      <tstamps>9ae97b8f-cf4c-4645-8ede-d05b72320af9</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -554,7 +546,7 @@
       <property name="Sheetname" value="bno085-xiao"/>
       <property name="Sheetfile" value="bno085-xiao.kicad_sch"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>f810595b-9d8c-4a5e-a755-9ca0d0615b4b</tstamps>
+      <tstamps>2c4353cf-d3d8-42a1-9c2e-60010ac2bdd7</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -603,7 +595,7 @@
       <property name="ki_keywords" value="quartz ceramic resonator oscillator"/>
       <property name="ki_fp_filters" value="Crystal*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>0779aa32-b694-4486-b36e-700fd9c6cf22</tstamps>
+      <tstamps>a213b174-d6af-44d4-83b7-6e13ead7f7bd</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -656,43 +648,35 @@
         <pin num="28" name="VDDIO" type="power_in"/>
       </pins>
     </libpart>
-    <libpart lib="Connector" part="USB_C_Receptacle">
-      <description>USB Full-Featured Type-C Receptacle connector</description>
+    <libpart lib="Connector" part="USB_C_Receptacle_USB2.0_16P">
+      <description>USB 2.0-only 16P Type-C Receptacle connector</description>
       <docs>https://www.usb.org/sites/default/files/documents/usb_type-c.zip</docs>
       <footprints>
         <fp>USB*C*Receptacle*</fp>
       </footprints>
       <fields>
         <field name="Reference">J</field>
-        <field name="Value">USB_C_Receptacle</field>
+        <field name="Value">USB_C_Receptacle_USB2.0_16P</field>
         <field name="Footprint"/>
         <field name="Datasheet">https://www.usb.org/sites/default/files/documents/usb_type-c.zip</field>
-        <field name="Description">USB Full-Featured Type-C Receptacle connector</field>
+        <field name="Description">USB 2.0-only 16P Type-C Receptacle connector</field>
       </fields>
       <pins>
         <pin num="A1" name="GND" type="passive"/>
-        <pin num="A2" name="TX1+" type="bidirectional"/>
-        <pin num="A3" name="TX1-" type="bidirectional"/>
         <pin num="A4" name="VBUS" type="passive"/>
         <pin num="A5" name="CC1" type="bidirectional"/>
         <pin num="A6" name="D+" type="bidirectional"/>
         <pin num="A7" name="D-" type="bidirectional"/>
         <pin num="A8" name="SBU1" type="bidirectional"/>
         <pin num="A9" name="VBUS" type="passive"/>
-        <pin num="A10" name="RX2-" type="bidirectional"/>
-        <pin num="A11" name="RX2+" type="bidirectional"/>
         <pin num="A12" name="GND" type="passive"/>
         <pin num="B1" name="GND" type="passive"/>
-        <pin num="B2" name="TX2+" type="bidirectional"/>
-        <pin num="B3" name="TX2-" type="bidirectional"/>
         <pin num="B4" name="VBUS" type="passive"/>
         <pin num="B5" name="CC2" type="bidirectional"/>
         <pin num="B6" name="D+" type="bidirectional"/>
         <pin num="B7" name="D-" type="bidirectional"/>
         <pin num="B8" name="SBU2" type="bidirectional"/>
         <pin num="B9" name="VBUS" type="passive"/>
-        <pin num="B10" name="RX1-" type="bidirectional"/>
-        <pin num="B11" name="RX1+" type="bidirectional"/>
         <pin num="B12" name="GND" type="passive"/>
         <pin num="SH" name="SHIELD" type="passive"/>
       </pins>
@@ -958,112 +942,88 @@
     <net code="21" name="unconnected-(J1-D--PadB7)" class="Default">
       <node ref="J1" pin="B7" pinfunction="D-_B7" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="22" name="unconnected-(J1-RX1+-PadB11)" class="Default">
-      <node ref="J1" pin="B11" pinfunction="RX1+_B11" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="23" name="unconnected-(J1-RX1--PadB10)" class="Default">
-      <node ref="J1" pin="B10" pinfunction="RX1-_B10" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="24" name="unconnected-(J1-RX2+-PadA11)" class="Default">
-      <node ref="J1" pin="A11" pinfunction="RX2+_A11" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="25" name="unconnected-(J1-RX2--PadA10)" class="Default">
-      <node ref="J1" pin="A10" pinfunction="RX2-_A10" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="26" name="unconnected-(J1-SBU1-PadA8)" class="Default">
+    <net code="22" name="unconnected-(J1-SBU1-PadA8)" class="Default">
       <node ref="J1" pin="A8" pinfunction="SBU1_A8" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="27" name="unconnected-(J1-SBU2-PadB8)" class="Default">
+    <net code="23" name="unconnected-(J1-SBU2-PadB8)" class="Default">
       <node ref="J1" pin="B8" pinfunction="SBU2_B8" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="28" name="unconnected-(J1-TX1+-PadA2)" class="Default">
-      <node ref="J1" pin="A2" pinfunction="TX1+_A2" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="29" name="unconnected-(J1-TX1--PadA3)" class="Default">
-      <node ref="J1" pin="A3" pinfunction="TX1-_A3" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="30" name="unconnected-(J1-TX2+-PadB2)" class="Default">
-      <node ref="J1" pin="B2" pinfunction="TX2+_B2" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="31" name="unconnected-(J1-TX2--PadB3)" class="Default">
-      <node ref="J1" pin="B3" pinfunction="TX2-_B3" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="32" name="unconnected-(U1-NC-Pad4)" class="Default">
+    <net code="24" name="unconnected-(U1-NC-Pad4)" class="Default">
       <node ref="U1" pin="4" pinfunction="NC_4" pintype="no_connect"/>
     </net>
-    <net code="33" name="unconnected-(U2-RESV_NC-Pad1)" class="Default">
+    <net code="25" name="unconnected-(U2-RESV_NC-Pad1)" class="Default">
       <node ref="U2" pin="1" pinfunction="RESV_NC_1" pintype="no_connect"/>
     </net>
-    <net code="34" name="unconnected-(U2-RESV_NC-Pad7)" class="Default">
+    <net code="26" name="unconnected-(U2-RESV_NC-Pad7)" class="Default">
       <node ref="U2" pin="7" pinfunction="RESV_NC_7" pintype="no_connect"/>
     </net>
-    <net code="35" name="unconnected-(U2-RESV_NC-Pad8)" class="Default">
+    <net code="27" name="unconnected-(U2-RESV_NC-Pad8)" class="Default">
       <node ref="U2" pin="8" pinfunction="RESV_NC_8" pintype="no_connect"/>
     </net>
-    <net code="36" name="unconnected-(U2-RESV_NC-Pad12)" class="Default">
+    <net code="28" name="unconnected-(U2-RESV_NC-Pad12)" class="Default">
       <node ref="U2" pin="12" pinfunction="RESV_NC_12" pintype="no_connect"/>
     </net>
-    <net code="37" name="unconnected-(U2-RESV_NC-Pad13)" class="Default">
+    <net code="29" name="unconnected-(U2-RESV_NC-Pad13)" class="Default">
       <node ref="U2" pin="13" pinfunction="RESV_NC_13" pintype="no_connect"/>
     </net>
-    <net code="38" name="unconnected-(U2-RESV_NC-Pad21)" class="Default">
+    <net code="30" name="unconnected-(U2-RESV_NC-Pad21)" class="Default">
       <node ref="U2" pin="21" pinfunction="RESV_NC_21" pintype="no_connect"/>
     </net>
-    <net code="39" name="unconnected-(U2-RESV_NC-Pad22)" class="Default">
+    <net code="31" name="unconnected-(U2-RESV_NC-Pad22)" class="Default">
       <node ref="U2" pin="22" pinfunction="RESV_NC_22" pintype="no_connect"/>
     </net>
-    <net code="40" name="unconnected-(U2-RESV_NC-Pad23)" class="Default">
+    <net code="32" name="unconnected-(U2-RESV_NC-Pad23)" class="Default">
       <node ref="U2" pin="23" pinfunction="RESV_NC_23" pintype="no_connect"/>
     </net>
-    <net code="41" name="unconnected-(U2-RESV_NC-Pad24)" class="Default">
+    <net code="33" name="unconnected-(U2-RESV_NC-Pad24)" class="Default">
       <node ref="U2" pin="24" pinfunction="RESV_NC_24" pintype="no_connect"/>
     </net>
-    <net code="42" name="unconnected-(U3-3V3_OUT-Pad12)" class="Default">
+    <net code="34" name="unconnected-(U3-3V3_OUT-Pad12)" class="Default">
       <node ref="U3" pin="12" pinfunction="3V3_OUT_12" pintype="passive+no_connect"/>
     </net>
-    <net code="43" name="unconnected-(U3-D1-Pad2)" class="Default">
+    <net code="35" name="unconnected-(U3-D1-Pad2)" class="Default">
       <node ref="U3" pin="2" pinfunction="D1_2" pintype="passive+no_connect"/>
     </net>
-    <net code="44" name="unconnected-(U3-D2-Pad3)" class="Default">
+    <net code="36" name="unconnected-(U3-D2-Pad3)" class="Default">
       <node ref="U3" pin="3" pinfunction="D2_3" pintype="passive+no_connect"/>
     </net>
-    <net code="45" name="unconnected-(U3-D6-Pad7)" class="Default">
+    <net code="37" name="unconnected-(U3-D6-Pad7)" class="Default">
       <node ref="U3" pin="7" pinfunction="D6_7" pintype="passive+no_connect"/>
     </net>
-    <net code="46" name="unconnected-(U3-D7-Pad8)" class="Default">
+    <net code="38" name="unconnected-(U3-D7-Pad8)" class="Default">
       <node ref="U3" pin="8" pinfunction="D7_8" pintype="passive+no_connect"/>
     </net>
-    <net code="47" name="unconnected-(U3-D8-Pad9)" class="Default">
+    <net code="39" name="unconnected-(U3-D8-Pad9)" class="Default">
       <node ref="U3" pin="9" pinfunction="D8_9" pintype="passive+no_connect"/>
     </net>
-    <net code="48" name="unconnected-(U3-D9-Pad10)" class="Default">
+    <net code="40" name="unconnected-(U3-D9-Pad10)" class="Default">
       <node ref="U3" pin="10" pinfunction="D9_10" pintype="passive+no_connect"/>
     </net>
-    <net code="49" name="unconnected-(U3-D10-Pad11)" class="Default">
+    <net code="41" name="unconnected-(U3-D10-Pad11)" class="Default">
       <node ref="U3" pin="11" pinfunction="D10_11" pintype="passive+no_connect"/>
     </net>
-    <net code="50" name="unconnected-(U3-EN-Pad17)" class="Default">
+    <net code="42" name="unconnected-(U3-EN-Pad17)" class="Default">
       <node ref="U3" pin="17" pinfunction="EN_17" pintype="passive+no_connect"/>
     </net>
-    <net code="51" name="unconnected-(U3-MTCK-Pad20)" class="Default">
+    <net code="43" name="unconnected-(U3-MTCK-Pad20)" class="Default">
       <node ref="U3" pin="20" pinfunction="MTCK_20" pintype="passive+no_connect"/>
     </net>
-    <net code="52" name="unconnected-(U3-MTDI-Pad15)" class="Default">
+    <net code="44" name="unconnected-(U3-MTDI-Pad15)" class="Default">
       <node ref="U3" pin="15" pinfunction="MTDI_15" pintype="passive+no_connect"/>
     </net>
-    <net code="53" name="unconnected-(U3-MTDO-Pad16)" class="Default">
+    <net code="45" name="unconnected-(U3-MTDO-Pad16)" class="Default">
       <node ref="U3" pin="16" pinfunction="MTDO_16" pintype="passive+no_connect"/>
     </net>
-    <net code="54" name="unconnected-(U3-MTMS-Pad19)" class="Default">
+    <net code="46" name="unconnected-(U3-MTMS-Pad19)" class="Default">
       <node ref="U3" pin="19" pinfunction="MTMS_19" pintype="passive+no_connect"/>
     </net>
-    <net code="55" name="unconnected-(U3-USB_DN-Pad21)" class="Default">
+    <net code="47" name="unconnected-(U3-USB_DN-Pad21)" class="Default">
       <node ref="U3" pin="21" pinfunction="USB_DN_21" pintype="passive+no_connect"/>
     </net>
-    <net code="56" name="unconnected-(U3-USB_DP-Pad22)" class="Default">
+    <net code="48" name="unconnected-(U3-USB_DP-Pad22)" class="Default">
       <node ref="U3" pin="22" pinfunction="USB_DP_22" pintype="passive+no_connect"/>
     </net>
-    <net code="57" name="unconnected-(U3-VBAT-Pad23)" class="Default">
+    <net code="49" name="unconnected-(U3-VBAT-Pad23)" class="Default">
       <node ref="U3" pin="23" pinfunction="VBAT_23" pintype="passive+no_connect"/>
     </net>
   </nets>

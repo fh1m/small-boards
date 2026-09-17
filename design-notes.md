@@ -89,7 +89,7 @@ Vector-extracted from the PDF (scale ≈ 52.9 pt/mm). Red landing pads are strok
 - Carrier `3V3` is produced only by U1 (AP2112K-3.3) from the filtered `5V` leg; it powers only the BNO085 domain (T8).
 
 ### Topology as built
-- J1 USB-C receptacle: `A4/B4` (+ stacked `A9/B9`) VBUS → `5V`; `A1/B1` (+ stacked `A12/B12`) GND; shield `SH` → `GND`; `A5` → `CC1`, `B5` → `CC2`; remaining pins (TX/RX pairs, D±, SBU) left unconnected.
+- J1 USB-C receptacle (16P, USB 2.0): `A4/B4` (+ stacked `A9/B9`) VBUS → `5V`; `A1/B1` (+ stacked `A12/B12`) GND; shield `SH` → `GND`; `A5` → `CC1`, `B5` → `CC2`; D±/SBU (`A6/A7/A8/B6/B7/B8`) left unconnected — no SuperSpeed TX/RX pins on the 16P part (power-only USB-C 2.0).
 - CC pulldowns R2 (CC1) and R3 (CC2) to GND.
 - Parallel leg: `5V` → FB1 (ferrite) → node → U1 VIN, with C2 10 µF on the node; U1 EN tied to `5V`; U1 VOUT → `3V3` with C3 1 µF + C1 100 nF; U1 GND → `GND`.
 - PWR_FLAG attached to `5V` and `GND` (the LDO VOUT is already a `power_out`).
@@ -185,7 +185,7 @@ Verification: 30/30 membership asserts pass; the only `unconnected-(U2-*)` nets 
 
 ### Gate command and result
 - `kicad-cli sch erc --severity-error --exit-code-violations --format json --output erc-report.json bno085-xiao.kicad_sch` → **"Found 0 violations"**, exit 0. `erc-report.json` committed at project root.
-- Full run (`--severity-all`): **0 errors, 175 warnings** (131 `endpoint_off_grid`, 25 `lib_symbol_mismatch`, 17 `lib_symbol_issues`, 1 `footprint_link_issues`, 1 `label_multiple_wires`).
+- Full run (`--severity-all`): **0 errors, 173 warnings** (131 `endpoint_off_grid`, 25 `lib_symbol_mismatch`, 17 `lib_symbol_issues`). The two J1-related warnings from T9 (`footprint_link_issues`, `label_multiple_wires`) are gone after the 16P symbol swap (T10.5).
 
 ### Baseline (T8, commit `abb4a76`) — 30 errors, exit 5
 - 14 × J1 USB-C data pins (TX/RX pairs, D±, SBU) — unused by design, no no-connect markers.
@@ -197,7 +197,7 @@ Verification: 30/30 membership asserts pass; the only `unconnected-(U2-*)` nets 
 2. **U3 no-connect markers** on the 15 unused XIAO pins: 2/3/7/8/9/10/11/12/15/16/17/19/20/21/22/23. All are out-of-scope XIAO module pins (D1/D2/D6–D10, EN, MTDI/MTCK/MTDO/MTMS, USB_DN/DP, VBAT, 3V3_OUT). **No locked pin was touched** — D0/D3/D4/D5, 5V, GND, and the 3V3_OUT-unconnected decision are unchanged.
 3. **PWR_FLAG on `Net-(U1-VIN)`** at (163.08, 65.81) with stub wire (158.0, 65.81)→(163.08, 65.81). This is the real fix for `power_pin_not_driven`: the LDO input node is fed from the filtered 5V leg (FB1.2 → C2.1 → U1.1) and now carries an explicit power source marker. (The `5V`/`GND` flags already existed from T7.)
 
-Regenerated schematic: 3880 lines; Wires 72, Labels 30, Power symbols 39, No-connects 39.
+Regenerated schematic: 3840 lines; Wires 72, Labels 30, Power symbols 39, No-connects 31 (after T10.5 J1 16P swap; was 39).
 
 ### Warning breakdown (honest reporting — warnings are tolerated, not hidden)
 | Warning | Count | Assessment |
@@ -218,9 +218,9 @@ Regenerated schematic: 3880 lines; Wires 72, Labels 30, Power symbols 39, No-con
 
 ### Netlist artifact + regression
 - Artifact: `bno085-xiao.net` (kicadxml, 44 KB) committed at project root, generated with `kicad-cli sch export netlist --format kicadxml --output bno085-xiao.net bno085-xiao.kicad_sch` (exit 0).
-- Regression (XML set-equality, `xml.etree.ElementTree`): **57 nets, all pass**.
+- Regression (XML set-equality, `xml.etree.ElementTree`): **49 nets, all pass** (was 57; −8 from the J1 16P swap).
   - All T8 nets exact: `3V3`, `GND`, `5V`, `/H_INTN`, `/H_SCL`, `/H_SDA`, `/BNO_NRST`, `/XIAO_D0`, `/XIN32`, `/XOUT32`, `/BOOTN`, `/ENV_SCL`, `/ENV_SDA`, `/BNO_CAP`, plus `/CC1`, `/CC2`, `Net-(U1-VIN)`, `unconnected-(U1-NC-Pad4)`.
-  - New unconnected nets from the fixes: 14 × `unconnected-(J1-*)`, 15 × `unconnected-(U3-*)`.
+  - New unconnected nets from the fixes: 6 × `unconnected-(J1-*)` (D±/SBU only), 16 × `unconnected-(U3-*)` (15 markers + U3.12).
   - U2 (BNO085): all 28 pins appear exactly once — 19 connected + 9 `unconnected-(U2-RESV_NC-Pad*)` (pins 1/7/8/12/13/21/22/23/24, the locked RESV_NC set).
   - U3.12 remains `unconnected-(U3-3V3_OUT-Pad12)` (T7 decision, unchanged).
 ## T10 — Board outline, mounting, and component placement
@@ -260,5 +260,23 @@ Full log: `.omo/evidence/task-10-placement-log-bno085-xiao-esp32cam-pcb.csv` (20
 2. **Courtyard overlaps (warnings, tolerated):** 15 pairs, all between intentionally-adjacent parts (decoupling caps ↔ their IC, pull-ups ↔ U2, CC resistors ↔ J1, adjacent passives in a row). Courtyard is ~0.4mm larger than the pad bbox per side; no pad-level overlap remains. To be justified as warnings in T13.
 3. **J1 courtyard overhangs the bottom edge by 0.55mm** — expected for an edge-mounted USB-C receptacle (connector shell overhang past the PCB-edge marker). PCB-Edge marker is exactly at y=50.
 4. **U3 courtyard overhangs the top edge by 0.04mm** — module body sits at the top edge so the antenna tab overhangs; negligible.
-5. **J1 footprint is the GCT USB4105 16P** (A1/A4–A9/A12, B1/B4–B9/B12 + 4×SH). The netlist's 8 `unconnected-(J1-…-PadA2/A3/A10/A11/B2/B3/B10/B11)` nets reference SuperSpeed pins absent from the 16P part — correctly unconnected, no board pads. (Known T13 deviation: GCT stand-in for SHOU HAN C2765186.)
+5. **J1 symbol now matches the GCT USB4105 16P footprint** (A1/A4–A9/A12, B1/B4–B9/B12 + 4×SH): symbol `USB_C_Receptacle_USB2.0_16P` (17 pins) == footprint named pads (17) + 2 unnumbered NPTH mechanical pads. The 8 SuperSpeed phantom pins (A2/A3/A10/A11/B2/B3/B10/B11) no longer exist in the netlist. (Known T13 deviation: GCT stand-in for SHOU HAN C2765186.)
 6. **Board regenerated with `pcbnew.NewBoard`** (not load+edit): `board.Remove()` segfaults under the SWIG Python 3.14 binding. `tools/place_board.py` is idempotent — re-running rebuilds the board from scratch.
+
+## T10.5 — J1 symbol/footprint parity fix (16P swap)
+
+### Problem
+- J1 used the 24-pin `USB_C_Receptacle` symbol (25 pins incl. SH) against the placed 16-pad footprint `Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal` (17 named pads + 2 unnumbered NPTH). 8 phantom SuperSpeed pins (A2/A3/A10/A11/B2/B3/B10/B11) existed in the schematic/netlist but had no board pads.
+
+### Fix (all in `tools/gen_sch.py`, then regenerated — no hand edits)
+1. Component table: J1 symbol/value → `USB_C_Receptacle_USB2.0_16P`.
+2. `sym('Connector', 'USB_C_Receptacle_USB2.0_16P')` call.
+3. J1 NOCONN trimmed to the 6 pins that still exist: `A6/A7/A8/B6/B7/B8` (D±/SBU — power-only design intent, documented in the generator comment).
+
+### Verification (all machine-asserted)
+- **Mechanical parity**: symbol pin set == footprint named-pad set, both directions — 17 == 17, zero phantom pins either way; footprint has 2 unnumbered NPTH mechanical pads (0.65mm drill) which are not pins.
+- **Netlist** (`bno085-xiao.net`, exit 0): total nets **57 → 49**, node-pin assignments **115 → 107**, J1 pins **25 → 17**, `unconnected-(J1-*)` **14 → 6**. J1 live nets unchanged: A1→GND, A4→5V, A5→CC1, B5→CC2, SH→GND. Full regression: 20/20 non-J1 net assertions pass (3V3/GND/5V/CC1/CC2/H_*/BNO_*/XIAO_*/ENV_*/intermediate net, U2 RESV_NC 9, U3.12).
+- **No-connect invariant**: markers **39 → 31** (−8); `unconnected-*` nets **40 → 32** (−8). The +1 offset (markers vs unconnected nets) is pre-existing and unchanged: U1.4 is a `no_connect` electrical-type pin with no marker (`unconnected-(U1-NC-Pad4)`).
+- **ERC gate** (bare, no pipe): `kicad-cli sch erc --severity-error --exit-code-violations -o erc-report.json` → **exit 0, "Found 0 violations"**.
+- **ERC full run**: **0 errors, 173 warnings** (was 175): `endpoint_off_grid` 131 (unchanged), `lib_symbol_mismatch` 25 (unchanged), `lib_symbol_issues` 17 (unchanged), `footprint_link_issues` 1→0, `label_multiple_wires` 1→0. Both removed warnings were J1-related (24-pin symbol vs 16P footprint link; CC1 label duplicate-wire quirk). No new error-class.
+- **Board**: `tools/place_board.py` rebuilt — 20 components + 4 holes + outline, **49 nets** (was 57), exit 0. `tools/check_antenna_keepout.py` → **ANTENNA_KEEPOUT: PASS** (116 copper items, 0 intersect).

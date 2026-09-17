@@ -190,7 +190,7 @@ def power_def(name):
 # been validated on this machine, and rot=0 is verified.  rot==180 would also be
 # convention-independent if a rotation is ever needed.
 PLACED = [
-    ('Connector', 'USB_C_Receptacle', 'J1', 'USB_C_Receptacle',
+    ('Connector', 'USB_C_Receptacle_USB2.0_16P', 'J1', 'USB_C_Receptacle_USB2.0_16P',
      'Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal', 'C2765186', 45, 62, 0),
     ('Device', 'R', 'R2', '4.7k', 'Resistor_SMD:R_0402_1005Metric', 'C105871', 88, 40, 0),
     ('Device', 'R', 'R3', '4.7k', 'Resistor_SMD:R_0402_1005Metric', 'C105871', 88, 84, 0),
@@ -379,16 +379,17 @@ def stub_dir(symnode, pin, x, y, rot, direction, text, ext=5.08, pwr_rot=0):
 
 # J1: only one of each stacked power pin is wired (A4/A1); A9/B9/A12/B12 sit on
 # the identical coordinate and therefore share the net automatically.
-j1 = sym('Connector', 'USB_C_Receptacle')
+j1 = sym('Connector', 'USB_C_Receptacle_USB2.0_16P')
 stub(j1, 'A4', 45, 62, 0, '5V')     # VBUS  (B4/A9/B9 stacked)
 stub(j1, 'A5', 45, 62, 0, 'CC1')    # CC1
 stub(j1, 'B5', 45, 62, 0, 'CC2')    # CC2
 stub(j1, 'A1', 45, 62, 0, 'GND')    # GND   (B1/A12/B12 stacked)
 stub(j1, 'SH', 45, 62, 0, 'GND')    # shield
 # Deliberately unused USB-C data pins (power-only carrier): no-connect markers.
-# D+/D- (A6/A7/B6/B7), TX/RX pairs (A2/A3/B2/B3/A10/A11/B10/B11), SBU (A8/B8).
-for j1_nc in ('A2', 'A3', 'A6', 'A7', 'A8', 'A10', 'A11',
-              'B2', 'B3', 'B6', 'B7', 'B8', 'B10', 'B11'):
+# D+/D- (A6/A7/B6/B7) and SBU (A8/B8) exist on the 16-pin USB-2.0-only part and
+# stay intentionally no-connect.  The 8 USB-3.x SuperSpeed pins (A2/A3/A10/A11/
+# B2/B3/B10/B11) do NOT exist on this 16-pin symbol/footprint by design.
+for j1_nc in ('A6', 'A7', 'A8', 'B6', 'B7', 'B8'):
     NOCONN.append(pin_tip(j1, j1_nc, 45, 62, 0)[:2])
 
 # R2 / R3: CC pulldowns (4.7k; no 5.1k in inventory)
