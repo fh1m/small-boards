@@ -1,0 +1,94 @@
+(version 1)
+
+# =============================================================================
+# NAVPUCK - ESP32-S3 + GPS mixed-signal board DRC rules
+# Board: compact mixed-signal (RF GPS / ESP32-S3 digital / TPS63020 power)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. RF SECTION (GPS - 50 ohm controlled impedance on RF_IN)
+#    NOTE: 0.35mm assumes a 4-layer stackup with ~0.2mm dielectric (FR4).
+#    Recalculate for your actual stackup before fab.
+# -----------------------------------------------------------------------------
+(rule "RF fixed width"
+    (layer outer)
+    (condition "A.hasNetclass('RF')")
+    (constraint track_width (min 0.35mm) (opt 0.35mm) (max 0.35mm)))
+
+# Extra clearance around RF traces to anything else
+(rule "RF isolation"
+    (condition "A.hasNetclass('RF') && !B.hasNetclass('RF')")
+    (constraint clearance (min 0.5mm)))
+
+# Warn if vias appear in the RF path (each via adds ~10 ohm)
+(rule "RF no vias"
+    (condition "A.hasNetclass('RF') && A.Type == 'Via'")
+    (severity warning))
+
+# -----------------------------------------------------------------------------
+# 2. POWER SECTION (VBUS, BAT+, 5V_RAIL, SW_OUT, L1_NET, L2_NET, +3V3)
+# -----------------------------------------------------------------------------
+(rule "Power track width"
+    (condition "A.hasNetclass('Power')")
+    (constraint track_width (min 0.15mm) (opt 0.5mm)))
+
+# Power-to-power clearance between different nets
+(rule "Power clearance"
+    (condition "A.hasNetclass('Power') && B.hasNetclass('Power') && A.Net != B.Net")
+    (constraint clearance (min 0.15mm)))
+
+# Solid zone connections on power pads (no thermal relief on high-current)
+(rule "Power solid connection"
+    (condition "A.hasNetclass('Power') && A.Type == 'Pad'")
+    (constraint zone_connection solid))
+
+# -----------------------------------------------------------------------------
+# 3. DIGITAL SECTION (GPS_*, CAM_*, I2C_*, IMU_INT, EXP_*, BOOT, C_CAP, LED*)
+# -----------------------------------------------------------------------------
+(rule "Digital track width"
+    (condition "A.hasNetclass('Digital')")
+    (constraint track_width (min 0.15mm) (opt 0.25mm)))
+
+(rule "Digital clearance"
+    (condition "A.hasNetclass('Digital')")
+    (constraint clearance (min 0.15mm)))
+
+# -----------------------------------------------------------------------------
+# 4. CROSS-DOMAIN ISOLATION
+# -----------------------------------------------------------------------------
+(rule "RF to Digital isolation"
+    (condition "A.hasNetclass('RF') && B.hasNetclass('Digital')")
+    (constraint clearance (min 1.0mm)))
+
+(rule "RF to Power isolation"
+    (condition "A.hasNetclass('RF') && B.hasNetclass('Power')")
+    (constraint clearance (min 1.0mm)))
+
+# -----------------------------------------------------------------------------
+# 5. MANUFACTURING RULES
+# -----------------------------------------------------------------------------
+(rule "Board edge clearance"
+    (constraint edge_clearance (min 0.3mm)))
+
+(rule "Via to via clearance"
+    (constraint hole_to_hole (min 0.25mm))
+    (condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net"))
+
+(rule "Via hole to track"
+    (constraint hole_clearance (min 0.2mm))
+    (condition "A.Type == 'Via' && B.Type == 'Track'"))
+
+(rule "Minimum annular ring"
+    (constraint annular_width (min 0.1mm)))
+
+(rule "Silk over vias"
+    (constraint silk_clearance (min 0.2mm))
+    (condition "A.Type == '*Text' && B.Type == 'Via'"))
+
+(rule "Holes in SMD pads"
+    (constraint physical_hole_clearance (min 0.2mm))
+    (condition "B.Pad_Type == 'SMD'"))
+
+(rule "Test point spacing"
+    (constraint courtyard_clearance (min 1.5mm))
+    (condition "A.Reference == 'TP*' && B.Reference == 'TP*'"))

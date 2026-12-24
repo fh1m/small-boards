@@ -15,7 +15,8 @@ Geometry notes (validated against a known-good KiCad 10 schematic):
 import re, uuid, sys, math, copy
 sys.setrecursionlimit(100000)
 
-OUT = "/home/fh1m/Projects/bno085-xiao-esp32cam-pcb/bno085-xiao.kicad_sch"
+ROOT = str(__import__("pathlib").Path(__file__).resolve().parents[1])
+OUT = ROOT + "/bno085-xiao.kicad_sch"
 SCH_UUID = "7c466713-9443-46a6-92ab-ee0e8670edca"
 
 # ---------------------------------------------------------------- sexp utils
@@ -129,8 +130,8 @@ for libname, path in [
     ('Device', '/usr/share/kicad/symbols/Device.kicad_sym'),
     ('Regulator_Linear', '/usr/share/kicad/symbols/Regulator_Linear.kicad_sym'),
     ('power', '/usr/share/kicad/symbols/power.kicad_sym'),
-    ('Seeed_Studio_XIAO_Series', '/home/fh1m/Projects/bno085-xiao-esp32cam-pcb/libs/Seeed_Studio_XIAO_Series.kicad_sym'),
-    ('BNO085', '/home/fh1m/Projects/bno085-xiao-esp32cam-pcb/libs/BNO085.kicad_sym'),
+    ('Seeed_Studio_XIAO_Series', ROOT + '/libs/Seeed_Studio_XIAO_Series.kicad_sym'),
+    ('BNO085', ROOT + '/libs/BNO085.kicad_sym'),
 ]:
     libs[libname] = load_symbols(path)
 

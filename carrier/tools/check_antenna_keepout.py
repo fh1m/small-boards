@@ -14,7 +14,7 @@ import pcbnew
 # SWIG Python 3.14 iterator fix
 pcbnew.SwigPyIterator.next = lambda self: self.__next__()
 
-BOARD = "/home/fh1m/Projects/bno085-xiao-esp32cam-pcb/bno085-xiao.kicad_pcb"
+BOARD = str(__import__("pathlib").Path(__file__).resolve().parents[1]) + "/bno085-xiao.kicad_pcb"
 
 # XIAO-ESP32-S3-SMD antenna tab (silk) in footprint-local mm
 TAB_X0, TAB_X1 = 4.395, 13.394

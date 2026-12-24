@@ -14,7 +14,7 @@ import pcbnew
 # SWIG Python 3.14 iterator fix
 pcbnew.SwigPyIterator.next = lambda self: self.__next__()
 
-PROJ = "/home/fh1m/Projects/bno085-xiao-esp32cam-pcb"
+PROJ = str(__import__("pathlib").Path(__file__).resolve().parents[1])
 NETLIST = f"{PROJ}/bno085-xiao.net"
 BOARD = f"{PROJ}/bno085-xiao.kicad_pcb"
 LIBS = f"{PROJ}/libs"
